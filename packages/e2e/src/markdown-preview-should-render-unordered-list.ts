@@ -1,9 +1,9 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-import { openMarkdownPreview } from './_markdown-preview.ts'
+import { expectMarkdownPreview } from './_markdown-preview.ts'
 
 export const name = 'markdown-preview-should-render-unordered-list'
 
-export const test: Test = async (api) => {
-  await openMarkdownPreview(api, '- alpha\n- beta\n- gamma')
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+  await expectMarkdownPreview({ Command, expect, FileSystem, Locator }, '- alpha\n- beta\n- gamma')
 }

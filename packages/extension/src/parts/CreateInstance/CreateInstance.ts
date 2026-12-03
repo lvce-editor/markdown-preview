@@ -12,7 +12,17 @@ const getDocument = async (): Promise<TextDocument | undefined> => {
 
 const defaultDependencies = { getDocument, readFile }
 
-export const createInstance = async (context?: ViewContext & { readonly uri?: string }, dependencies = defaultDependencies) => {
+type MarkdownViewContext = ViewContext & { readonly uri?: string }
+
+interface CreateInstanceOptions {
+  readonly context: MarkdownViewContext | undefined
+  readonly dependencies?: Readonly<typeof defaultDependencies>
+}
+
+export const createInstanceWithDependencies = async ({
+  context,
+  dependencies = defaultDependencies,
+}: Readonly<CreateInstanceOptions>) => {
   const uri = context?.uri
   if (!uri || !context) {
     throw new Error('Markdown preview requires a document URI')
@@ -55,3 +65,6 @@ export const createInstance = async (context?: ViewContext & { readonly uri?: st
     render: () => dom,
   }
 }
+
+export const createInstance = (context?: MarkdownViewContext): ReturnType<typeof createInstanceWithDependencies> =>
+  createInstanceWithDependencies({ context })

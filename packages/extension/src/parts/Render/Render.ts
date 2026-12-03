@@ -15,7 +15,7 @@ interface VirtualDomElementNode {
   readonly children: readonly VirtualDomNode[]
 }
 
-type VirtualDomNode = VirtualDomTextNode | VirtualDomElementNode
+export type VirtualDomNode = VirtualDomTextNode | VirtualDomElementNode
 
 export interface RenderResult {
   readonly dom: VirtualDomElementNode

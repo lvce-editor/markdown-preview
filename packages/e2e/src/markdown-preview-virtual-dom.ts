@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
-import { openMarkdownPreview } from './_markdown-preview.ts'
+import { expectMarkdownPreview } from './_markdown-preview.ts'
 
 export const name = 'markdown-preview-virtual-dom'
 
 export const test: Test = async ({ FileSystem, Command, Locator, expect }) => {
-  await openMarkdownPreview(
+  await expectMarkdownPreview(
     { FileSystem, Command, Locator, expect },
     '# Heading\n\n- first\n- second\n\n```js\nconst answer = 42\n```\n\n[Link](https://example.com)\n\n![Picture](https://example.com/image.png)\n\n| A | B |\n| - | - |\n| 1 | 2 |',
   )

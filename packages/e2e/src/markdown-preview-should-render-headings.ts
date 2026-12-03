@@ -1,9 +1,9 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-import { openMarkdownPreview } from './_markdown-preview.ts'
+import { expectMarkdownPreview } from './_markdown-preview.ts'
 
 export const name = 'markdown-preview-should-render-headings'
 
-export const test: Test = async (api) => {
-  await openMarkdownPreview(api, '# Primary heading\n\n###### Smallest heading')
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+  await expectMarkdownPreview({ Command, expect, FileSystem, Locator }, '# Primary heading\n\n###### Smallest heading')
 }
