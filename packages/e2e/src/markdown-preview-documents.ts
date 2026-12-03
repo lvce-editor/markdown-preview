@@ -1,13 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
-import { openMarkdownPreview } from './_markdown-preview.ts'
+import { expectMarkdownPreview } from './_markdown-preview.ts'
 
 export const name = 'markdown-preview-documents'
 
 export const test: Test = async ({ FileSystem, Main, Command, Locator, expect }) => {
-  const firstUri = await openMarkdownPreview({ FileSystem, Command, Locator, expect }, '# First document', 'first.md')
+  const firstUri = await expectMarkdownPreview({ FileSystem, Command, Locator, expect }, '# First document', 'first.md')
   const element1 = Locator('.MarkdownPreview h1')
   await expect(element1).toHaveText('First document')
-  await openMarkdownPreview({ FileSystem, Command, Locator, expect }, '# Second document', 'second.md')
+  await expectMarkdownPreview({ FileSystem, Command, Locator, expect }, '# Second document', 'second.md')
   const element2 = Locator('.MarkdownPreview h1')
   await expect(element2).toHaveText('Second document')
   await Main.closeAllEditors()

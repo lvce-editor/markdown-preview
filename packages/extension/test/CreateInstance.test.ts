@@ -1,6 +1,6 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 
-import { createInstance } from '../src/parts/CreateInstance/CreateInstance.ts'
+import { createInstance, createInstanceWithDependencies } from '../src/parts/CreateInstance/CreateInstance.ts'
 
 const getDocument = jest.fn<() => Promise<{ uri: string; text: string } | undefined>>()
 const readFile = jest.fn<(uri: string) => Promise<string>>()
@@ -24,8 +24,8 @@ test('keeps instances independent and ignores in-flight updates after disposal',
   getDocument.mockResolvedValue(undefined)
   readFile.mockImplementation(async (uri) => `# ${uri}`)
   const firstContext = context('first.md')
-  const first = await createInstance(firstContext, dependencies)
-  const second = await createInstance(context('second.md'), dependencies)
+  const first = await createInstanceWithDependencies({ context: firstContext, dependencies })
+  const second = await createInstanceWithDependencies({ context: context('second.md'), dependencies })
   expect(first.render()).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'first.md' })]))
   expect(second.render()).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'second.md' })]))
   getDocument.mockResolvedValue({ uri: 'first.md', text: '# Unsaved changes' })
@@ -52,7 +52,7 @@ test('requires a context with a document URI', async () => {
 test('uses the active document when its URI matches and ignores unchanged or unrelated updates', async () => {
   jest.useFakeTimers()
   getDocument.mockResolvedValue({ uri: 'active.md', text: '# Active document' })
-  const instance = await createInstance(context('active.md'), dependencies)
+  const instance = await createInstanceWithDependencies({ context: context('active.md'), dependencies })
   expect(readFile).not.toHaveBeenCalled()
   expect(instance.render()).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Active document' })]))
   getDocument.mockResolvedValue({ uri: 'other.md', text: '# Other document' })
@@ -73,7 +73,7 @@ test('clears its update lock after dependency errors', async () => {
     .mockResolvedValueOnce(undefined)
     .mockRejectedValueOnce(new Error('temporary failure'))
     .mockResolvedValue({ uri: 'retry.md', text: '# Retry succeeded' })
-  const instance = await createInstance(context('retry.md'), dependencies)
+  const instance = await createInstanceWithDependencies({ context: context('retry.md'), dependencies })
   await jest.advanceTimersByTimeAsync(150)
   await jest.advanceTimersByTimeAsync(150)
   expect(instance.render()).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Retry succeeded' })]))

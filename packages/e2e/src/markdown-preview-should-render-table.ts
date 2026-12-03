@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-import { openMarkdownPreview } from './_markdown-preview.ts'
+import { expectMarkdownPreview } from './_markdown-preview.ts'
 
 export const name = 'markdown-preview-should-render-table'
 
-export const test: Test = async (api) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const markdown = '| Name | Value |\n| --- | --- |\n| alpha | 1 |\n| beta | 2 |'
-  await openMarkdownPreview(api, markdown)
+  await expectMarkdownPreview({ Command, expect, FileSystem, Locator }, markdown)
 }

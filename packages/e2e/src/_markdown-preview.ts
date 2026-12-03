@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 type TestApi = Pick<Parameters<Test>[0], 'FileSystem' | 'Command' | 'Locator' | 'expect'>
 
-export const openMarkdownPreview = async (
+export const expectMarkdownPreview = async (
   { FileSystem, Command, Locator, expect }: TestApi,
   markdown: string,
   filename = 'test.md',

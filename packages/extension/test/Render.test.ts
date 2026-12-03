@@ -1,11 +1,16 @@
 import { expect, test } from '@jest/globals'
+import type { VirtualDomNode } from '../src/parts/Render/Render.ts'
 import * as Render from '../src/parts/Render/Render.ts'
 
-const flatten = (node: any): any[] => [node, ...(node.children || []).flatMap(flatten)]
+const flatten = (node: VirtualDomNode): readonly VirtualDomNode[] =>
+  node.type === 'element' ? [node, ...node.children.flatMap(flatten)] : [node]
+
+const elements = (node: VirtualDomNode): readonly Extract<VirtualDomNode, { readonly type: 'element' }>[] =>
+  flatten(node).filter((entry) => entry.type === 'element')
 
 test('renders common markdown as virtual dom', async () => {
   const result = await Render.render('# Hello\n\n- one\n- two\n\n| A | B |\n| - | - |\n| 1 | 2 |')
-  const nodes = flatten(result.dom)
+  const nodes = elements(result.dom)
   expect(result.dom.type).toBe('element')
   expect(nodes.some((node) => node.tag === 'h1')).toBe(true)
   expect(nodes.some((node) => node.tag === 'ul')).toBe(true)
@@ -15,10 +20,12 @@ test('renders common markdown as virtual dom', async () => {
 
 test('does not expose executable markup or unsafe urls', async () => {
   const result = await Render.render('<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n\n![bad](data:text/html,alert(1))')
-  const nodes = flatten(result.dom)
+  const nodes = elements(result.dom)
   expect(nodes.some((node) => node.tag === 'script')).toBe(false)
-  expect(nodes.some((node) => node.attributes?.href?.startsWith('javascript:'))).toBe(false)
-  expect(nodes.some((node) => node.attributes?.src?.startsWith('data:'))).toBe(false)
+  expect(nodes.some((node) => typeof node.attributes.href === 'string' && node.attributes.href.startsWith('javascript:'))).toBe(
+    false,
+  )
+  expect(nodes.some((node) => typeof node.attributes.src === 'string' && node.attributes.src.startsWith('data:'))).toBe(false)
 })
 
 test('decodes text without using html injection', async () => {
@@ -35,7 +42,7 @@ test('preserves angle brackets in plain text', async () => {
 
 test('rejects encoded and whitespace-obfuscated unsafe urls', async () => {
   const result = await Render.render('<a href="java&#x09;script:alert(1)">bad</a> <a href="java script:alert(1)">also bad</a>')
-  const links = flatten(result.dom).filter((node) => node.tag === 'a')
+  const links = elements(result.dom).filter((node) => node.tag === 'a')
   expect(links).toHaveLength(2)
   expect(links.every((node) => !node.attributes.href)).toBe(true)
 })
@@ -60,17 +67,15 @@ test('parses entities, safe links, images, and ordinary attributes', async () =>
   )
   const nodes = flatten(result.dom)
   expect(nodes.some((node) => node.type === 'text' && node.value.includes('A B &#99999999; & &unknown;'))).toBe(true)
-  expect(nodes.some((node) => node.tag === 'p' && node.attributes.title === 'title' && node.attributes.checked === true)).toBe(
-    true,
+  const renderedElements = elements(result.dom)
+  expect(
+    renderedElements.some((node) => node.tag === 'p' && node.attributes.title === 'title' && node.attributes.checked === true),
+  ).toBe(true)
+  expect(renderedElements.some((node) => node.tag === 'a' && node.attributes.href === 'mailto:test@example.com')).toBe(true)
+  expect(renderedElements.some((node) => node.tag === 'a' && !node.attributes.href)).toBe(true)
+  expect(renderedElements.filter((node) => node.tag === 'img' && node.attributes.src).map((node) => node.attributes.src)).toEqual(
+    ['https://example.com/a', '/a', './a', '../a'],
   )
-  expect(nodes.some((node) => node.tag === 'a' && node.attributes.href === 'mailto:test@example.com')).toBe(true)
-  expect(nodes.some((node) => node.tag === 'a' && !node.attributes.href)).toBe(true)
-  expect(nodes.filter((node) => node.tag === 'img' && node.attributes.src).map((node) => node.attributes.src)).toEqual([
-    'https://example.com/a',
-    '/a',
-    './a',
-    '../a',
-  ])
 })
 
 test('handles malformed tags, comments, ignored elements, and self-closing elements', async () => {
@@ -79,14 +84,14 @@ test('handles malformed tags, comments, ignored elements, and self-closing eleme
   )
   const nodes = flatten(result.dom)
   expect(nodes.some((node) => node.type === 'text' && node.value.includes('before'))).toBe(true)
-  expect(nodes.some((node) => node.tag === 'unknown')).toBe(false)
+  expect(nodes.some((node) => node.type === 'element' && node.tag === 'unknown')).toBe(false)
   expect(nodes.some((node) => node.type === 'text' && node.value.includes('hidden'))).toBe(true)
-  expect(nodes.some((node) => node.tag === 'br')).toBe(true)
+  expect(nodes.some((node) => node.type === 'element' && node.tag === 'br')).toBe(true)
 })
 
 test('preserves relative links and rejects empty or unsupported protocols', async () => {
   const result = await Render.render('<a href="/page">root</a><a href="">empty</a><a href="custom:thing">custom</a>')
-  const links = flatten(result.dom).filter((node) => node.tag === 'a')
-  expect(links[0].attributes).toMatchObject({ href: '/page', target: '_blank', rel: 'noopener noreferrer' })
+  const links = elements(result.dom).filter((node) => node.tag === 'a')
+  expect(links[0]?.attributes).toMatchObject({ href: '/page', target: '_blank', rel: 'noopener noreferrer' })
   expect(links.slice(1).every((node) => !node.attributes.href)).toBe(true)
 })
