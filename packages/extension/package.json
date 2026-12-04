@@ -42,6 +42,6 @@
   },
   "dependencies": {
     "marked": "^15.0.6",
-    "@lvce-editor/virtual-dom-worker": "10.2.0"
+    "@lvce-editor/virtual-dom-worker": "11.25.3"
   }
 }
