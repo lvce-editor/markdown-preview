@@ -2,8 +2,7 @@ import { expect, test } from '@jest/globals'
 import type { VirtualDomNode } from '../src/parts/Render/Render.ts'
 import * as Render from '../src/parts/Render/Render.ts'
 
-const flatten = (node: VirtualDomNode): readonly VirtualDomNode[] =>
-  node.type === 'element' ? [node, ...node.children.flatMap(flatten)] : [node]
+const flatten = (node: VirtualDomNode): readonly VirtualDomNode[] => (node.type === 'element' ? [node, ...node.children.flatMap(flatten)] : [node])
 
 const elements = (node: VirtualDomNode): readonly Extract<VirtualDomNode, { readonly type: 'element' }>[] =>
   flatten(node).filter((entry) => entry.type === 'element')
@@ -22,9 +21,7 @@ test('does not expose executable markup or unsafe urls', async () => {
   const result = await Render.render('<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n\n![bad](data:text/html,alert(1))')
   const nodes = elements(result.dom)
   expect(nodes.some((node) => node.tag === 'script')).toBe(false)
-  expect(nodes.some((node) => typeof node.attributes.href === 'string' && node.attributes.href.startsWith('javascript:'))).toBe(
-    false,
-  )
+  expect(nodes.some((node) => typeof node.attributes.href === 'string' && node.attributes.href.startsWith('javascript:'))).toBe(false)
   expect(nodes.some((node) => typeof node.attributes.src === 'string' && node.attributes.src.startsWith('data:'))).toBe(false)
 })
 
@@ -68,20 +65,19 @@ test('parses entities, safe links, images, and ordinary attributes', async () =>
   const nodes = flatten(result.dom)
   expect(nodes.some((node) => node.type === 'text' && node.value.includes('A B &#99999999; & &unknown;'))).toBe(true)
   const renderedElements = elements(result.dom)
-  expect(
-    renderedElements.some((node) => node.tag === 'p' && node.attributes.title === 'title' && node.attributes.checked === true),
-  ).toBe(true)
+  expect(renderedElements.some((node) => node.tag === 'p' && node.attributes.title === 'title' && node.attributes.checked === true)).toBe(true)
   expect(renderedElements.some((node) => node.tag === 'a' && node.attributes.href === 'mailto:test@example.com')).toBe(true)
   expect(renderedElements.some((node) => node.tag === 'a' && !node.attributes.href)).toBe(true)
-  expect(renderedElements.filter((node) => node.tag === 'img' && node.attributes.src).map((node) => node.attributes.src)).toEqual(
-    ['https://example.com/a', '/a', './a', '../a'],
-  )
+  expect(renderedElements.filter((node) => node.tag === 'img' && node.attributes.src).map((node) => node.attributes.src)).toEqual([
+    'https://example.com/a',
+    '/a',
+    './a',
+    '../a',
+  ])
 })
 
 test('handles malformed tags, comments, ignored elements, and self-closing elements', async () => {
-  const result = await Render.render(
-    '<!-- hidden --><div>before < 3 <b/> after</div><unknown>hidden</unknown><br/><p>tail</p></></oops>',
-  )
+  const result = await Render.render('<!-- hidden --><div>before < 3 <b/> after</div><unknown>hidden</unknown><br/><p>tail</p></></oops>')
   const nodes = flatten(result.dom)
   expect(nodes.some((node) => node.type === 'text' && node.value.includes('before'))).toBe(true)
   expect(nodes.some((node) => node.type === 'element' && node.tag === 'unknown')).toBe(false)

@@ -58,8 +58,10 @@ const allowedTags = new Set([
 const allowedAttributes = new Set(['alt', 'checked', 'disabled', 'href', 'rel', 'src', 'title', 'type'])
 const voidTags = new Set(['br', 'hr', 'img', 'input'])
 
+const nonBreakingSpace = '\u00a0'
+
 const decodeHtml = (value: string): string => {
-  const named: Record<string, string> = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: '\u00a0', quot: '"' }
+  const named: Record<string, string> = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: nonBreakingSpace, quot: '"' }
   return value.replace(/&(#x[\da-f]+|#\d+|[a-z\d]+);/gi, (match, entity: string) => {
     const lowerEntity = entity.toLowerCase()
     if (lowerEntity.startsWith('#x')) {
@@ -81,9 +83,7 @@ const isSafeUrl = (value: string, image: boolean): boolean => {
     return false
   }
   if (image) {
-    return (
-      normalized.startsWith('https:') || normalized.startsWith('/') || normalized.startsWith('./') || normalized.startsWith('../')
-    )
+    return normalized.startsWith('https:') || normalized.startsWith('/') || normalized.startsWith('./') || normalized.startsWith('../')
   }
   return !/^[a-z][a-z\d+.-]*:/i.test(normalized) || /^(https?|mailto):/i.test(normalized)
 }
@@ -95,6 +95,7 @@ const parseAttributes = (source: string): Attributes => {
   while (match) {
     const [, name, doubleQuoted, singleQuoted, unquoted] = match
     const normalizedName = name.toLowerCase()
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- capture groups that did not participate in the match are undefined at runtime
     const value = doubleQuoted ?? singleQuoted ?? unquoted ?? ''
     if (allowedAttributes.has(normalizedName)) {
       if (normalizedName === 'href' && isSafeUrl(value, false)) {
@@ -201,8 +202,5 @@ export const toVirtualDom = (node: VirtualDomNode): readonly FlatNode[] => {
   if (node.type === 'text') {
     return [text(node.value)]
   }
-  return [
-    { ...node.attributes, type: elementTypes[node.tag], childCount: node.children.length },
-    ...node.children.flatMap(toVirtualDom),
-  ]
+  return [{ ...node.attributes, type: elementTypes[node.tag], childCount: node.children.length }, ...node.children.flatMap(toVirtualDom)]
 }
