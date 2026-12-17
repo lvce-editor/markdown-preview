@@ -11,7 +11,8 @@ export const test: Test = async ({ FileSystem, Main, Command, Locator, expect })
   const element2 = Locator('.MarkdownPreview h1')
   await expect(element2).toHaveText('Second document')
   await Main.closeAllEditors()
-  await Main.openInput({
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.openInput', {
     editorInput: { providerId: 'builtin.markdown-preview', type: 'webview', uri: firstUri },
     focus: true,
     preview: false,
