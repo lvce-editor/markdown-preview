@@ -11,7 +11,7 @@ export const test: Test = async ({ FileSystem, Main, Command, Locator, expect })
   const element2 = Locator('.MarkdownPreview h1')
   await expect(element2).toHaveText('Second document')
   await Main.closeAllEditors()
-  await Command.execute('Main.openInput', {
+  await Main.openInput({
     editorInput: { providerId: 'builtin.markdown-preview', type: 'webview', uri: firstUri },
     focus: true,
     preview: false,

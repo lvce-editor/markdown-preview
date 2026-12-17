@@ -19,10 +19,7 @@ interface CreateInstanceOptions {
   readonly dependencies?: Readonly<typeof defaultDependencies>
 }
 
-export const createInstanceWithDependencies = async ({
-  context,
-  dependencies = defaultDependencies,
-}: Readonly<CreateInstanceOptions>) => {
+export const createInstanceWithDependencies = async ({ context, dependencies = defaultDependencies }: Readonly<CreateInstanceOptions>) => {
   const uri = context?.uri
   if (!uri || !context) {
     throw new Error('Markdown preview requires a document URI')

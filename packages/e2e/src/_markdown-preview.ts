@@ -2,15 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 type TestApi = Pick<Parameters<Test>[0], 'FileSystem' | 'Command' | 'Locator' | 'expect'>
 
-export const expectMarkdownPreview = async (
-  { FileSystem, Command, Locator, expect }: TestApi,
-  markdown: string,
-  filename = 'test.md',
-) => {
+export const expectMarkdownPreview = async ({ FileSystem, Locator, expect, Main }: TestApi, markdown: string, filename = 'test.md') => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/${filename}`
   await FileSystem.writeFile(uri, markdown)
-  await Command.execute('Main.openInput', {
+  await Main.openInput({
     editorInput: { providerId: 'builtin.markdown-preview', type: 'webview', uri },
     focus: true,
     preview: false,

@@ -81,9 +81,7 @@ const isSafeUrl = (value: string, image: boolean): boolean => {
     return false
   }
   if (image) {
-    return (
-      normalized.startsWith('https:') || normalized.startsWith('/') || normalized.startsWith('./') || normalized.startsWith('../')
-    )
+    return normalized.startsWith('https:') || normalized.startsWith('/') || normalized.startsWith('./') || normalized.startsWith('../')
   }
   return !/^[a-z][a-z\d+.-]*:/i.test(normalized) || /^(https?|mailto):/i.test(normalized)
 }
@@ -201,8 +199,5 @@ export const toVirtualDom = (node: VirtualDomNode): readonly FlatNode[] => {
   if (node.type === 'text') {
     return [text(node.value)]
   }
-  return [
-    { ...node.attributes, type: elementTypes[node.tag], childCount: node.children.length },
-    ...node.children.flatMap(toVirtualDom),
-  ]
+  return [{ ...node.attributes, type: elementTypes[node.tag], childCount: node.children.length }, ...node.children.flatMap(toVirtualDom)]
 }
