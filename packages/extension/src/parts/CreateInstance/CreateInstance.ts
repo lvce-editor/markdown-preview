@@ -21,7 +21,7 @@ interface CreateInstanceOptions {
 
 export const createInstanceWithDependencies = async ({ context, dependencies = defaultDependencies }: Readonly<CreateInstanceOptions>) => {
   const uri = context?.uri
-  if (!uri || !context) {
+  if (!uri) {
     throw new Error('Markdown preview requires a document URI')
   }
   const document = await dependencies.getDocument()
@@ -37,10 +37,12 @@ export const createInstanceWithDependencies = async ({ context, dependencies = d
     updating = true
     try {
       const document = await dependencies.getDocument()
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed can be set by dispose() while getDocument is awaited
       if (disposed || document?.uri !== uri || document.text === content) {
         return
       }
       const result = await render(document.text)
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed can be set by dispose() while render is awaited
       if (disposed) {
         return
       }
