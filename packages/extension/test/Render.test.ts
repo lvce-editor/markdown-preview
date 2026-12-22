@@ -68,7 +68,7 @@ test('parses entities, safe links, images, and ordinary attributes', async () =>
   expect(renderedElements.some((node) => node.tag === 'p' && node.attributes.title === 'title' && node.attributes.checked === true)).toBe(true)
   expect(renderedElements.some((node) => node.tag === 'a' && node.attributes.href === 'mailto:test@example.com')).toBe(true)
   expect(renderedElements.some((node) => node.tag === 'a' && !node.attributes.href)).toBe(true)
-  expect(renderedElements.filter((node) => node.tag === 'img' && node.attributes.src).map((node) => node.attributes.src)).toEqual([
+  expect(renderedElements.filter((node) => node.tag === 'img' && node.attributes.src).map((node) => node.attributes.src)).toStrictEqual([
     'https://example.com/a',
     '/a',
     './a',

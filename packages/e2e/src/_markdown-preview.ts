@@ -6,7 +6,6 @@ export const expectMarkdownPreview = async ({ FileSystem, Command, Locator, expe
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/${filename}`
   await FileSystem.writeFile(uri, markdown)
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.openInput', {
     editorInput: { providerId: 'builtin.markdown-preview', type: 'webview', uri },
     focus: true,
